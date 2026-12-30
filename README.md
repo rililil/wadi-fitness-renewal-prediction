@@ -16,9 +16,17 @@ Predict non-renewal before the expiry month; one membership expiry per row. All 
 | No action       | 0.23  |            0     |
 
 ## 3. Pipeline and validation
-Median imputation, one-hot encoding, scaling for linear model, fitted in each training fold. Four expanding monthly folds with a one-month gap. Test: [Period('2026-03', 'M'), Period('2026-04', 'M'), Period('2026-05', 'M'), Period('2026-06', 'M')]; opened 2026-12-30T00:06:59.746865+00:00.
+Median imputation, one-hot encoding, scaling for linear model, fitted in each training fold. Four expanding monthly folds with a one-month gap. Final test: 2026-03 to 2026-06, evaluated after the model, features and threshold were fixed (this run: 2026-12-30).
+
+**Why time-ordered folds:** the model is used to predict future months, so it is always trained on past months and validated on later ones. A random split would mix future rows into training and could make the score look too good. The one-month gap keeps the training months separate from the month being predicted.
+
 ## 4. Leakage audit
-Exit survey is suspected post-outcome; member lapse rate is suspected outcome-derived. Development-only cross-tab and aggregate checks in notebook.
+Two columns leak the outcome. Both were checked on development data only.
+
+- **`exit_survey_score`:** a cross-tab with the target showed that all 7,351 renewed memberships have a score of 0 and all 2,116 lapsed ones have a score from 1 to 5. It appears to be filled in after a member leaves, so it would not exist at prediction time.
+- **`member_lapse_rate`:** for members with a single development record, the rate equals their own outcome in 89% of cases, so it appears to be calculated from the target itself.
+
+Validation ROC AUC before and after removing them:
 
 | stage               |   mean_AUC |   std_AUC |   change |
 |:--------------------|-----------:|----------:|---------:|
@@ -38,17 +46,30 @@ Exit survey is suspected post-outcome; member lapse rate is suspected outcome-de
 ## 6. Metrics and threshold
 ![PR](results/precision_recall.png)
 ![Calibration](results/calibration.png)
-Frozen threshold 0.3182, break-even 0.1667. Final result: {"AP": 0.5487600666595062, "AUC": 0.755881673731181, "coverage": 0.19936833793920253, "recall": 0.38543046357615895, "precision": 0.5762376237623762, "FPR": 0.1203599550056243, "FP": 214, "FN": 464, "saving_per_row": 12.248322147651006, "expected_cost": 421975.0, "Brier": 0.18041648479603462, "threshold": 0.3182051282051282, "model": "linear", "n": 2533, "total_expected_saving": 31025.0}.
+
+**Threshold:** a call costs SAR 25 and is expected to save 25% of SAR 600 = SAR 150 when the member would have left, so a call pays off above a probability of 25 / 150 = 0.167. Validation savings were the same from 0.167 up to 0.318, because the 20% monthly call limit was already full, so the highest of these thresholds (0.318) was fixed before the test.
+
+**Final test result (2026-03 to 2026-06, 2,533 expiries):**
+
+| Metric | Value |
+|:---|---:|
+| Average precision | 0.549 |
+| ROC AUC | 0.756 |
+| Members called | 505 (19.9%) |
+| Precision | 0.576 |
+| Recall | 0.385 |
+| Expected saving | SAR 31,025 (12.25 per expiry) |
+
 ## 7. Errors by slice
 Weakest linear slice: monthly. Approximate recall interval: 0.141 to 0.233.
 Selected model (logistic regression), validation errors by plan:
 
-| plan      |    n |  rate | recall |   FPR |    AP | saving_per_row |
-|:----------|-----:|------:|-------:|------:|------:|---------------:|
-| annual    | 1364 | 0.212 |  0.422 | 0.139 | 0.460 |          8.449 |
-| monthly   | 1378 | 0.199 |  0.182 | 0.036 | 0.486 |          3.810 |
-| quarterly | 1363 | 0.196 |  0.371 | 0.078 | 0.467 |          7.502 |
-| student   | 1308 | 0.319 |  0.691 | 0.277 | 0.626 |         22.802 |
+| plan      |    n |   rate |   recall |   FPR |    AP |   saving_per_row |
+|:----------|-----:|-------:|---------:|------:|------:|-----------------:|
+| annual    | 1364 |  0.212 |    0.422 | 0.139 | 0.46  |            8.449 |
+| monthly   | 1378 |  0.199 |    0.182 | 0.036 | 0.486 |            3.81  |
+| quarterly | 1363 |  0.196 |    0.371 | 0.078 | 0.467 |            7.502 |
+| student   | 1308 |  0.319 |    0.691 | 0.277 | 0.626 |           22.802 |
 
 Tested change (visit_decline feature, tree model), effect on every plan:
 
@@ -74,4 +95,4 @@ Linear vs low-visits rule: 1.83 SAR/row, 95% CI 0.96 to 2.71. Better than the ru
 ## 9. Who is harmed, and limits
 Misses lose retention opportunities; false alarms waste staff time and may annoy members. Synthetic data, assumed feature timing, modeled rather than causal savings; repeated members and temporal dependence limit generalisation. No IDs or age used as model features.
 ## 10. Reproduce
-`python -m pip install -r requirements-lock.txt` then `jupyter nbconvert --to notebook --execute Retaj_Alghubyni_ML.ipynb --output Retaj_Alghubyni_ML_executed.ipynb` from the repository directory. Seed 42. See results/run_log.json for environment and data hash.
+Python 3.13. `python -m pip install -r requirements-lock.txt` then `jupyter nbconvert --to notebook --execute Retaj_Alghubyni_ML.ipynb --output Retaj_Alghubyni_ML_executed.ipynb` from the repository directory. Seed 42. See results/run_log.json for environment and data hash.
