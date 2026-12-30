@@ -160,6 +160,7 @@ Python 3.13. `python -m pip install -r requirements-lock.txt` then `jupyter nbco
 ---
 
 ## Acknowledgment
-This project was developed as part of the Machine Learning Foundations and Model Evaluation (AE-201) training program at [SDAIA Academy](https://sdaiaacademy.github.io/ae-201/).
+This project was developed as part of the Advanced Machine Learning Methods (AE-201) training program at SDAIA Academy.
 
-SDAIA Academy on GitHub: https://github.com/SDAIAAcademy
+- SDAIA Academy: https://github.com/SDAIAAcademy
+- Course Resources: https://github.com/SDAIAAcademy/ae-201
