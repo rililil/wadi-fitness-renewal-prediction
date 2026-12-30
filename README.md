@@ -34,6 +34,16 @@ Exit survey is suspected post-outcome; member lapse rate is suspected outcome-de
 Frozen threshold 0.3182, break-even 0.1667. Final result: {"AP": 0.5487600666595062, "AUC": 0.755881673731181, "coverage": 0.19936833793920253, "recall": 0.38543046357615895, "precision": 0.5762376237623762, "FPR": 0.1203599550056243, "FP": 214, "FN": 464, "saving_per_row": 12.248322147651006, "expected_cost": 421975.0, "Brier": 0.18041648479603462, "threshold": 0.3182051282051282, "model": "linear", "n": 2533, "total_expected_saving": 31025.0}.
 ## 7. Errors by slice
 Weakest linear slice: monthly. Approximate recall interval: 0.141 to 0.233.
+Selected model (logistic regression), validation errors by plan:
+
+| plan      |    n |  rate | recall |   FPR |    AP | saving_per_row |
+|:----------|-----:|------:|-------:|------:|------:|---------------:|
+| annual    | 1364 | 0.212 |  0.422 | 0.139 | 0.460 |          8.449 |
+| monthly   | 1378 | 0.199 |  0.182 | 0.036 | 0.486 |          3.810 |
+| quarterly | 1363 | 0.196 |  0.371 | 0.078 | 0.467 |          7.502 |
+| student   | 1308 | 0.319 |  0.691 | 0.277 | 0.626 |         22.802 |
+
+Tested change (visit_decline feature, tree model), effect on every plan:
 
 | plan      |    n |   recall |   FPR |    AP |   saving_per_row |   recall_new |   FPR_new |   AP_new |   saving_per_row_new |   recall_change |
 |:----------|-----:|---------:|------:|------:|-----------------:|-------------:|----------:|---------:|---------------------:|----------------:|
