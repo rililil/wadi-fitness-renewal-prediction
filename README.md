@@ -1,4 +1,11 @@
 # Wadi Fitness Clubs — retention decisions
+
+Predicts which gym members will not renew, so the retention team knows who to call first.
+
+**Author:** Retaj Alghubyni
+
+**Program:** Final project (Capstone) for AE-201, [SDAIA Academy](https://github.com/SDAIAAcademy)
+
 ## 1. Framing
 Predict non-renewal before the expiry month; one membership expiry per row. All 12,000 supplied rows assumed eligible; no row exclusions. Call SAR 25; lapse SAR 600; success 25%; monthly capacity 20%. Exclude IDs, age, dates as inputs and the two outcome-derived fields.
 ## 2. Baseline
